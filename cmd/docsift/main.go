@@ -11,14 +11,22 @@ type FileRecord struct {
 }
 
 func main() {
-	var fileOne = FileRecord{
-		name: "fileOne",
-		size: 0,
+	files := []FileRecord{
+		{name: "notes.txt", size: 1100},
+		{name: "cat_photo.png", size: 45000},
+		{name: "readMe.md", size: 1200},
+		{name: "setup.md", size: 2250},
 	}
 
-	fmt.Println("file metadata:", fileOne.name, fileOne.size)
-	fileOne.size = 3000
-	fmt.Println("file metadata:", fileOne.name, fileOne.size)
+	var totalSize int64
+	for _, file := range files {
+		if isMarkdownFile(file.name) {
+			totalSize += file.size
+			fmt.Println(file.name)
+		}
+	}
+
+	fmt.Println("total size:", totalSize)
 
 }
 
