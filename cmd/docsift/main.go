@@ -5,36 +5,21 @@ import (
 	"strings"
 )
 
+type FileRecord struct {
+	name string
+	size int64
+}
+
 func main() {
-	//root := "notes"
-	//maxResults := 20
-	//var caseSensitive bool
-
-	//if maxResults > 50 {
-	//	fmt.Println("maxResults is too large")
-	//} else {
-	//	fmt.Println("ok")
-	//}
-	//
-	//if caseSensitive {
-	//	fmt.Println("matching exact case")
-	//} else {
-	//	fmt.Println("ignoring case")
-	//}
-
-	names := []string{"notes.md", "photo.jpg",
-		"todo.txt", "setup.exe", "readme.md", "README.MD"}
-	for _, name := range names {
-		fmt.Println(name)
+	var fileOne = FileRecord{
+		name: "fileOne",
+		size: 0,
 	}
-	fmt.Println("Printing the md files")
 
-	for _, name := range names {
-		if isMarkdownFile(name) {
-			fmt.Println(name)
-		}
-	}
-	//fmt.Println(root, maxResults, caseSensitive)
+	fmt.Println("file metadata:", fileOne.name, fileOne.size)
+	fileOne.size = 3000
+	fmt.Println("file metadata:", fileOne.name, fileOne.size)
+
 }
 
 func isMarkdownFile(name string) bool {
