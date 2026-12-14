@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"path/filepath"
 	"strings"
 )
 
@@ -17,16 +18,15 @@ func main() {
 		{name: "readMe.md", size: 1200},
 		{name: "setup.md", size: 2250},
 	}
+	counts := map[string]int{}
 
-	var totalSize int64
 	for _, file := range files {
-		if isMarkdownFile(file.name) {
-			totalSize += file.size
-			fmt.Println(file.name)
-		}
+		counts[filepath.Ext(file.name)]++
 	}
 
-	fmt.Println("total size:", totalSize)
+	for ext, count := range counts {
+		fmt.Printf("%s: %d\n", ext, count)
+	}
 
 }
 
