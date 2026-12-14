@@ -3,40 +3,52 @@ package main
 import (
 	"bufio"
 	"fmt"
+	"log"
 	"os"
+	"path/filepath"
 	"strings"
 )
 
-type FileRecord struct {
-	name string
-	size int64
-}
-
 func main() {
-	pathname := "testdata/hello.txt"
-	f, err := os.Open(pathname)
-
+	entries, err := os.ReadDir("testdata")
 	if err != nil {
-		fmt.Println("Error occured: ", err)
-		return
+		log.Fatal(err)
 	}
-	defer f.Close()
+	for _, e := range entries {
+		if e.IsDir() {
+			continue
+		}
 
-	scanner := bufio.NewScanner(f)
+		path := filepath.Join("testdata", e.Name())
 
-	index := 0
-	for scanner.Scan() {
-		index++
-		line := scanner.Text()
-		if strings.Contains(line, "go") {
-			fmt.Printf("%d: %s\n", index, line)
+		fmt.Println(e.Name())
+		if err := searchFile(path, "go"); err != nil {
+			log.Println(err)
+			return
 		}
 	}
 
-	if err := scanner.Err(); err != nil {
-		fmt.Println("error while reading:", err)
-	}
+}
 
+func searchFile(path, term string) error {
+	f, err := os.Open(path)
+	if err != nil {
+		return err
+	}
+	defer f.Close()
+	scanner := bufio.NewScanner(f)
+	count := 0
+	for scanner.Scan() {
+		count++
+		line := strings.ToLower(scanner.Text())
+		if strings.Contains(line, strings.ToLower(term)) {
+			fmt.Printf("%d: %s\n", count, scanner.Text())
+		}
+	}
+	if err := scanner.Err(); err != nil {
+		return err
+	}
+	return nil
 }
 
 func isMarkdownFile(name string) bool {
