@@ -12,11 +12,11 @@ type FileRecord struct {
 }
 
 func main() {
-	pathname := "testdata/hello.txt"
+	pathname := "testdata/hllo.txt"
 	file, err := os.ReadFile(pathname)
 
 	if err != nil {
-		fmt.Println("file is not readable")
+		fmt.Println("could not read file:", err)
 		return
 	}
 
