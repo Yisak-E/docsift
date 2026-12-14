@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bufio"
 	"fmt"
 	"os"
 	"strings"
@@ -12,15 +13,29 @@ type FileRecord struct {
 }
 
 func main() {
-	pathname := "testdata/hllo.txt"
-	file, err := os.ReadFile(pathname)
+	pathname := "testdata/hello.txt"
+	f, err := os.Open(pathname)
 
 	if err != nil {
-		fmt.Println("could not read file:", err)
+		fmt.Println("Error occured: ", err)
 		return
 	}
+	defer f.Close()
 
-	fmt.Println(string(file))
+	scanner := bufio.NewScanner(f)
+
+	index := 0
+	for scanner.Scan() {
+		index++
+		line := scanner.Text()
+		if strings.Contains(line, "go") {
+			fmt.Printf("%d: %s\n", index, line)
+		}
+	}
+
+	if err := scanner.Err(); err != nil {
+		fmt.Println("error while reading:", err)
+	}
 
 }
 
