@@ -3,6 +3,7 @@ package main
 import (
 	"bufio"
 	"fmt"
+	"io/fs"
 	"log"
 	"os"
 	"path/filepath"
@@ -10,22 +11,29 @@ import (
 )
 
 func main() {
-	entries, err := os.ReadDir("testdata")
+	err := filepath.WalkDir("testdata",
+		func(path string, d fs.DirEntry, err error) error {
+			if err != nil {
+				return nil
+			}
+			if d.IsDir() {
+				return nil
+			}
+			if d.Name() == ".git" {
+				return filepath.SkipDir
+			}
+			if d.Name() == ".idea" {
+				return filepath.SkipDir
+			}
+			fmt.Println(path)
+			if err := searchFile(path, "go"); err != nil {
+				log.Println(err)
+				return nil
+			}
+			return nil
+		})
 	if err != nil {
 		log.Fatal(err)
-	}
-	for _, e := range entries {
-		if e.IsDir() {
-			continue
-		}
-
-		path := filepath.Join("testdata", e.Name())
-
-		fmt.Println(e.Name())
-		if err := searchFile(path, "go"); err != nil {
-			log.Println(err)
-			return
-		}
 	}
 
 }
