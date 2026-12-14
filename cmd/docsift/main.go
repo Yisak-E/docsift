@@ -2,7 +2,7 @@ package main
 
 import (
 	"fmt"
-	"path/filepath"
+	"os"
 	"strings"
 )
 
@@ -12,21 +12,15 @@ type FileRecord struct {
 }
 
 func main() {
-	files := []FileRecord{
-		{name: "notes.txt", size: 1100},
-		{name: "cat_photo.png", size: 45000},
-		{name: "readMe.md", size: 1200},
-		{name: "setup.md", size: 2250},
-	}
-	counts := map[string]int{}
+	pathname := "testdata/hello.txt"
+	file, err := os.ReadFile(pathname)
 
-	for _, file := range files {
-		counts[filepath.Ext(file.name)]++
+	if err != nil {
+		fmt.Println("file is not readable")
+		return
 	}
 
-	for ext, count := range counts {
-		fmt.Printf("%s: %d\n", ext, count)
-	}
+	fmt.Println(string(file))
 
 }
 
