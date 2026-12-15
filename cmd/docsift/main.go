@@ -2,7 +2,9 @@ package main
 
 import (
 	"bufio"
+	"flag"
 	"fmt"
+	"io/fs"
 	"log"
 	"os"
 	"path/filepath"
@@ -10,22 +12,36 @@ import (
 )
 
 func main() {
-	entries, err := os.ReadDir("testdata")
-	if err != nil {
-		log.Fatal(err)
+	root := flag.String("root", ".", "folder to search for")
+	term := flag.String("term", "", "file to search for")
+	flag.Parse()
+	fmt.Printf("root: %s\n", *root)
+
+	if *term == "" {
+		flag.Usage()
+		os.Exit(2)
 	}
-	for _, e := range entries {
-		if e.IsDir() {
-			continue
+
+	err := filepath.WalkDir(*root, func(path string, d fs.DirEntry, err error) error {
+
+		if err != nil {
+			log.Print(err)
+			return nil
+		}
+		if d.IsDir() {
+			if d.Name() == ".git" {
+				return filepath.SkipDir
+			}
+			return nil
 		}
 
-		path := filepath.Join("testdata", e.Name())
-
-		fmt.Println(e.Name())
-		if err := searchFile(path, "go"); err != nil {
-			log.Println(err)
-			return
+		if err := searchFile(path, *term); err != nil {
+			return err
 		}
+		return nil
+	})
+	if err != nil {
+		panic(err)
 	}
 
 }
@@ -42,7 +58,7 @@ func searchFile(path, term string) error {
 		count++
 		line := strings.ToLower(scanner.Text())
 		if strings.Contains(line, strings.ToLower(term)) {
-			fmt.Printf("%d: %s\n", count, scanner.Text())
+			fmt.Printf("%s :%d: %s\n", path, count, scanner.Text())
 		}
 	}
 	if err := scanner.Err(); err != nil {
