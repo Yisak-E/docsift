@@ -2,28 +2,35 @@ package search
 
 import (
 	"bufio"
-	"fmt"
 	"os"
 	"strings"
 )
 
-func SearchFile(path, term string) error {
+type Match struct {
+	Path string
+	Line int
+	Text string
+}
+
+func SearchFile(path, term string) ([]Match, error) {
+	matches := []Match{}
+
 	f, err := os.Open(path)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	defer f.Close()
 	scanner := bufio.NewScanner(f)
 	count := 0
 	for scanner.Scan() {
 		count++
-		line := strings.ToLower(scanner.Text())
-		if strings.Contains(line, strings.ToLower(term)) {
-			fmt.Printf("%s :%d: %s\n", path, count, scanner.Text())
+
+		if strings.Contains(strings.ToLower(scanner.Text()), strings.ToLower(term)) {
+			matches = append(matches, Match{Path: path, Line: count, Text: scanner.Text()})
 		}
 	}
 	if err := scanner.Err(); err != nil {
-		return err
+		return nil, err
 	}
-	return nil
+	return matches, nil
 }
