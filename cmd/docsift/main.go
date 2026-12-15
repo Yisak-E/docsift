@@ -7,6 +7,7 @@ import (
 	"os"
 	"runtime"
 	"sync"
+	"time"
 
 	"github.com/Yisak-E/docsift/internal/scanner"
 	"github.com/Yisak-E/docsift/internal/search"
@@ -18,6 +19,7 @@ type fileResult struct {
 }
 
 func main() {
+	start := time.Now()
 	root := flag.String("root", ".", "folder to search for")
 	term := flag.String("term", "", "file to search for")
 	workers := flag.Int("workers", runtime.NumCPU(), "number of parallel searches")
@@ -26,6 +28,11 @@ func main() {
 
 	if *term == "" {
 		flag.Usage()
+		os.Exit(2)
+	}
+
+	if *workers <= 0 {
+		fmt.Println("-workers must be at least 1")
 		os.Exit(2)
 	}
 
@@ -60,13 +67,18 @@ func main() {
 		close(results)
 	}()
 
+	count := 0
 	for r := range results {
 		if r.err != nil {
 			fmt.Printf("%s\n", r.err)
 		}
+
 		for _, m := range r.matches {
+			count++
 			fmt.Printf("%s:%d: %s \n", m.Path, m.Line, m.Text)
 		}
 	}
+
+	fmt.Printf("searched %d files, %d matches in %s\n", len(paths), count, time.Since(start))
 
 }
