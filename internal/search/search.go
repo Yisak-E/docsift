@@ -22,10 +22,11 @@ func SearchFile(path, term string) ([]Match, error) {
 	defer f.Close()
 	scanner := bufio.NewScanner(f)
 	count := 0
+	term = strings.TrimSpace(term)
 	for scanner.Scan() {
 		count++
 
-		if strings.Contains(strings.ToLower(scanner.Text()), strings.ToLower(term)) {
+		if strings.Contains(strings.ToLower(scanner.Text()), term) {
 			matches = append(matches, Match{Path: path, Line: count, Text: scanner.Text()})
 		}
 	}
