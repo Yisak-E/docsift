@@ -1,7 +1,6 @@
 package main
 
 import (
-	"bufio"
 	"flag"
 	"fmt"
 	"io/fs"
@@ -9,6 +8,11 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+)
+
+// custom packages
+import (
+	"github.com/Yisak-E/docsift/internal/search"
 )
 
 func main() {
@@ -35,7 +39,7 @@ func main() {
 			return nil
 		}
 
-		if err := searchFile(path, *term); err != nil {
+		if err := search.SearchFile(path, *term); err != nil {
 			return err
 		}
 		return nil
@@ -44,27 +48,6 @@ func main() {
 		panic(err)
 	}
 
-}
-
-func searchFile(path, term string) error {
-	f, err := os.Open(path)
-	if err != nil {
-		return err
-	}
-	defer f.Close()
-	scanner := bufio.NewScanner(f)
-	count := 0
-	for scanner.Scan() {
-		count++
-		line := strings.ToLower(scanner.Text())
-		if strings.Contains(line, strings.ToLower(term)) {
-			fmt.Printf("%s :%d: %s\n", path, count, scanner.Text())
-		}
-	}
-	if err := scanner.Err(); err != nil {
-		return err
-	}
-	return nil
 }
 
 func isMarkdownFile(name string) bool {
