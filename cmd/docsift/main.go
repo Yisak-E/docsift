@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"log"
 	"os"
+	"sync"
 
 	"github.com/Yisak-E/docsift/internal/scanner"
 	"github.com/Yisak-E/docsift/internal/search"
@@ -26,10 +27,15 @@ func main() {
 		log.Fatal(err)
 	}
 
+	var wg sync.WaitGroup
+
 	for _, path := range paths {
-		if err := search.SearchFile(path, *term); err != nil {
-			fmt.Println(err)
-		}
+		wg.Go(func() {
+			if err := search.SearchFile(path, *term); err != nil {
+				fmt.Println(err)
+			}
+		})
 	}
+	wg.Wait()
 
 }
