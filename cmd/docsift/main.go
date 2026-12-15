@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"log"
 	"os"
+	"runtime"
 	"sync"
 
 	"github.com/Yisak-E/docsift/internal/scanner"
@@ -19,6 +20,7 @@ type fileResult struct {
 func main() {
 	root := flag.String("root", ".", "folder to search for")
 	term := flag.String("term", "", "file to search for")
+	workers := flag.Int("workers", runtime.NumCPU(), "number of parallel searches")
 	flag.Parse()
 	fmt.Printf("root: %s\n", *root)
 
@@ -30,24 +32,28 @@ func main() {
 	var wg sync.WaitGroup
 
 	results := make(chan fileResult)
+	jobs := make(chan string)
 
 	paths, err := scanner.FindFiles(*root)
 	if err != nil {
 		log.Fatal(err)
 	}
 
-	for _, path := range paths {
-
+	for range *workers {
 		wg.Go(func() {
-			listPath, err := search.SearchFile(path, *term)
-
-			if err != nil {
-				results <- fileResult{err: err}
+			for path := range jobs {
+				listPath, err := search.SearchFile(path, *term)
+				results <- fileResult{listPath, err}
 			}
-			results <- fileResult{matches: listPath}
 		})
-
 	}
+
+	go func() {
+		for _, path := range paths {
+			jobs <- path
+		}
+		close(jobs)
+	}()
 
 	go func() {
 		wg.Wait()
