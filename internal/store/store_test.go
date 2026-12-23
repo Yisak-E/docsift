@@ -77,3 +77,37 @@ func TestAddFileDublicate(t *testing.T) {
 		t.Fatal("Duplicate should have failed")
 	}
 }
+
+func TestUpsertFile(t *testing.T) {
+	dbPath := filepath.Join(t.TempDir(), "test.db")
+	db, err := Open(dbPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	err = UpsertFile(db, "a.txt", 10, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	err = UpsertFile(db, "a.txt", 20, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	details, err := FindFile(db, "a.txt")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if details.Size != 20 {
+		t.Errorf("expected %d, got %d", 20, details.Size)
+	}
+	count, err := CountFiles(db)
+
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if count != 1 {
+		t.Errorf("expected %d got %d", 1, count)
+	}
+
+}
