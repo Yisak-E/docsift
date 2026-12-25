@@ -5,12 +5,14 @@ import (
 	"fmt"
 	"log"
 	"os"
+	"path/filepath"
 	"runtime"
 	"sync"
 	"time"
 
 	"github.com/Yisak-E/docsift/internal/scanner"
 	"github.com/Yisak-E/docsift/internal/search"
+	"github.com/Yisak-E/docsift/internal/store"
 )
 
 type fileResult struct {
@@ -23,8 +25,48 @@ func main() {
 	root := flag.String("root", ".", "folder to search for")
 	term := flag.String("term", "", "file to search for")
 	workers := flag.Int("workers", runtime.NumCPU(), "number of parallel searches")
+	index := flag.Bool("index", false, "index files into the database instead of searching")
+	dbPath := flag.String("db", "docsift.db", "path to the index database")
 	flag.Parse()
 	fmt.Printf("root: %s\n", *root)
+
+	if *index {
+		db, err := store.Open(*dbPath)
+		if err != nil {
+			log.Fatal(err)
+
+		}
+		defer db.Close()
+
+		paths, err := scanner.FindFiles(*root)
+		if err != nil {
+			log.Fatal(err)
+		}
+
+		counter := 0
+		for _, path := range paths {
+			abs, err1 := filepath.Abs(path)
+			if err1 != nil {
+				log.Print(err1)
+				continue
+			}
+			info, err2 := os.Stat(abs)
+			if err2 != nil {
+				log.Print(err2)
+				continue
+			}
+
+			err3 := store.UpsertFile(db, abs, info.Size(), info.ModTime().Unix())
+			if err3 != nil {
+				log.Print(err3)
+				continue
+			}
+			counter++
+		}
+		fmt.Printf("found %d files\n", counter)
+
+		return
+	}
 
 	if *term == "" {
 		flag.Usage()
